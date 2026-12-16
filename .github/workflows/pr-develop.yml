@@ -1,0 +1,102 @@
+name: PR Validation to develop
+
+on:
+  pull_request:
+    branches:
+      - develop
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pr-rules:
+    name: Validar reglas del PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validar convención en título del PR
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Título del PR: $PR_TITLE"
+          if ! echo "$PR_TITLE" | grep -qE "^(feat|fix|test|chore|refactor|docs)(\([a-zA-Z0-9_-]+\))?: .+"; then
+            echo "Error: El título del PR debe usar Conventional Commits (ej: 'feat(citas): validar choque de horario')."
+            exit 1
+          fi
+
+      - name: Bloquear archivos .env trackeados
+        run: |
+          if git ls-files | grep -E "(^|/)\.env(\..+)?$"; then
+            echo "Error: Se detectaron archivos .env en el repositorio."
+            exit 1
+          fi
+
+  backend-checks:
+    name: Backend - Build y Pruebas Unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      # Ejemplo para Node.js / TypeScript (ajusta si usas Java/Maven/Gradle)
+      - name: Configurar Node.js
+        if: hashFiles('backend/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias y correr tests (Node)
+        if: hashFiles('backend/package.json') != ''
+        run: |
+          npm ci
+          npm test
+
+      # Ejemplo para Java / Maven (se activa si existe backend/pom.xml)
+      - name: Configurar Java 21
+        if: hashFiles('backend/pom.xml') != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - name: Compilar y correr tests unitarios (Maven)
+        if: hashFiles('backend/pom.xml') != ''
+        run: ./mvnw test
+
+  frontend-checks:
+    name: Frontend - Build y Pruebas Unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        if: hashFiles('frontend/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias, lint y tests (Frontend)
+        if: hashFiles('frontend/package.json') != ''
+        run: |
+          npm ci
+          npm run build
+          if npm run | grep -qE "^\s+test(:unit)?$"; then
+            npm test -- --watch=false 2>/dev/null || npm test
+          fi
