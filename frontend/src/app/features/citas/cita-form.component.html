@@ -1,0 +1,27 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="doctor">ID del doctor</label>
+    <input id="doctor" formControlName="doctorId" placeholder="Ej. DOC-001" autocomplete="off" [attr.aria-invalid]="form.controls.doctorId.touched && form.controls.doctorId.invalid" />
+    @if (form.controls.doctorId.touched && form.controls.doctorId.invalid) {
+      <span class="field-error">Introduce un ID de doctor válido (máximo 255 caracteres).</span>
+    }
+  </div>
+  <div class="field">
+    <label for="paciente">ID del paciente</label>
+    <input id="paciente" formControlName="pacienteId" placeholder="Ej. PAC-001" autocomplete="off" [attr.aria-invalid]="form.controls.pacienteId.touched && form.controls.pacienteId.invalid" />
+    @if (form.controls.pacienteId.touched && form.controls.pacienteId.invalid) {
+      <span class="field-error">Introduce un ID de paciente válido (máximo 255 caracteres).</span>
+    }
+  </div>
+  <div class="field">
+    <label for="fecha">Fecha y hora</label>
+    <input id="fecha" type="datetime-local" formControlName="fechaHora" [attr.aria-invalid]="form.controls.fechaHora.touched && form.controls.fechaHora.invalid" />
+    @if (form.controls.fechaHora.touched && form.controls.fechaHora.invalid) {
+      <span class="field-error">Selecciona una fecha y hora.</span>
+    }
+  </div>
+  @if (error) { <div class="notice notice-error" role="alert">{{ error }}</div> }
+  <button class="button button-primary full-width" type="submit" [disabled]="saving">
+    {{ saving ? 'Agendando...' : 'Agendar cita' }} <span aria-hidden="true">&rarr;</span>
+  </button>
+</form>

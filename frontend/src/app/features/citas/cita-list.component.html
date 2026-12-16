@@ -1,0 +1,31 @@
+@if (loading) {
+  <div class="empty-state" role="status">Actualizando citas...</div>
+} @else if (citas.length === 0) {
+  <div class="empty-state">
+    <div class="empty-mark" aria-hidden="true">+</div>
+    <strong>Aún no hay citas en esta lista</strong>
+    <span>Las citas que agregues aparecerán aquí.</span>
+  </div>
+} @else {
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Fecha y hora</th><th>Doctor</th><th>Paciente</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+      <tbody>
+        @for (cita of citas; track cita.id) {
+          <tr>
+            <td><strong>{{ cita.fechaHora | date:'dd/MM/yyyy' }}</strong><span class="cell-sub">{{ cita.fechaHora | date:'HH:mm' }} h</span></td>
+            <td>{{ cita.doctorId }}</td>
+            <td>{{ cita.pacienteId }}</td>
+            <td><span class="status" [class.status-cancelled]="cita.estado === 'CANCELADA'"><span class="status-dot"></span>{{ cita.estado === 'PROGRAMADA' ? 'Programada' : 'Cancelada' }}</span></td>
+            <td class="actions">
+              @if (cita.estado === 'PROGRAMADA') {
+                <button class="button-link" type="button" [disabled]="cancelling.includes(cita.id)" (click)="cancel.emit(cita.id)">{{ cancelling.includes(cita.id) ? 'Cancelando...' : 'Cancelar' }}</button>
+              } @else { <span class="muted">—</span> }
+            </td>
+          </tr>
+          <tr class="id-row"><td colspan="5">ID de cita <span>{{ cita.id }}</span></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
