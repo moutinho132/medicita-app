@@ -12,6 +12,12 @@ Aplicación de gestión de citas médicas diseñada como práctica guiada con Gi
 2. No se permiten citas en fechas u horas pasadas.
 3. Solo se puede cancelar una cita si su estado actual es `PROGRAMADA`.
 
+### Catálogos de pacientes y doctores
+- El backend permite registrar, listar, consultar, actualizar y eliminar pacientes y doctores.
+- Ambos registros tienen nombre completo y correo obligatorio, único dentro de su catálogo sin distinguir mayúsculas. Los doctores también requieren especialidad.
+- Las altas requieren `Idempotency-Key` por catálogo: los reintentos equivalentes devuelven el alta original y reutilizar la clave con otros datos devuelve `409`.
+- Los catálogos no cambian los contratos ni las validaciones de la API de citas.
+
 ---
 
 ## 2. Stack Tecnológico — Backend (Monolito)

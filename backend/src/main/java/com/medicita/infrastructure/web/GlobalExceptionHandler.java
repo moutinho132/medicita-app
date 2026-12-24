@@ -2,6 +2,8 @@ package com.medicita.infrastructure.web;
 
 import com.medicita.domain.CitaNoEncontradaException;
 import com.medicita.domain.ConflictoCitaException;
+import com.medicita.domain.ConflictoRegistroException;
+import com.medicita.domain.RegistroNoEncontradoException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import org.slf4j.Logger;
@@ -35,13 +37,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "Datos de solicitud invalidos", request);
     }
 
-    @ExceptionHandler(CitaNoEncontradaException.class)
-    ResponseEntity<ErrorResponse> notFound(CitaNoEncontradaException exception, HttpServletRequest request) {
+    @ExceptionHandler({CitaNoEncontradaException.class, RegistroNoEncontradoException.class})
+    ResponseEntity<ErrorResponse> notFound(RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(ConflictoCitaException.class)
-    ResponseEntity<ErrorResponse> conflict(ConflictoCitaException exception, HttpServletRequest request) {
+    @ExceptionHandler({ConflictoCitaException.class, ConflictoRegistroException.class})
+    ResponseEntity<ErrorResponse> conflict(RuntimeException exception, HttpServletRequest request) {
         return error(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
